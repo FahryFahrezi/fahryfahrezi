@@ -1,0 +1,407 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,sans-serif}
+.wrap{background:#131314;min-height:600px;color:#e5e2e3;border-radius:12px;overflow:hidden}
+.topbar{background:rgba(14,14,15,0.9);border-bottom:1px solid rgba(255,255,255,0.08);padding:10px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:system-ui;font-size:15px;font-weight:900;color:#fff;letter-spacing:-0.5px}
+.clock-el{font-size:12px;font-weight:700;color:#baf600;background:rgba(186,246,0,0.1);padding:3px 10px;border-radius:20px;border:1px solid rgba(186,246,0,0.25);font-variant-numeric:tabular-nums}
+.online-badge{font-size:11px;color:#c3caac;display:flex;align-items:center;gap:5px}
+.online-dot{width:7px;height:7px;border-radius:50%;background:#baf600;box-shadow:0 0 6px rgba(186,246,0,0.6);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.content{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat-box{background:rgba(26,26,46,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.stat-box::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:3px 0 0 3px}
+.stat-box.lime::before{background:#baf600} .stat-box.violet::before{background:#7701d0} .stat-box.cyan::before{background:#7df4ff} .stat-box.white::before{background:#fff}
+.stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#c3caac;margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:900;color:#fff;line-height:1}
+.stat-sub{font-size:10px;color:#c3caac;margin-top:3px}
+.two-col{display:grid;grid-template-columns:1fr 280px;gap:14px}
+.glass{background:rgba(26,26,46,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px}
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#c3caac;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.sec-title-dot{width:6px;height:6px;border-radius:50%}
+.add-form{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.form-row{display:flex;gap:6px}
+.inp{background:rgba(53,52,54,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:7px;color:#e5e2e3;padding:7px 10px;font-size:12px;outline:none;font-family:inherit;transition:border-color .2s}
+.inp:focus{border-color:#baf600}
+.inp-main{width:100%}
+.sel{background:rgba(53,52,54,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:7px;color:#e5e2e3;padding:7px 8px;font-size:12px;outline:none;font-family:inherit;flex:1}
+.sel option{background:#1c1b1c}
+.btn-add{background:#baf600;color:#263500;font-size:12px;font-weight:900;border:none;border-radius:7px;padding:7px 14px;cursor:pointer;white-space:nowrap;font-family:inherit;letter-spacing:.03em;transition:all .15s}
+.btn-add:hover{background:#a3d800;transform:scale(1.03)}
+.task-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto}
+.task-list::-webkit-scrollbar{width:3px}.task-list::-webkit-scrollbar-thumb{background:#baf600;border-radius:3px}.task-list::-webkit-scrollbar-track{background:rgba(255,255,255,0.03)}
+.task-item{background:rgba(30,35,52,0.7);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;transition:all .2s}
+.task-item:hover{border-color:rgba(119,1,208,0.4);box-shadow:0 0 10px rgba(119,1,208,0.1)}
+.task-item.running{border-color:rgba(186,246,0,0.35);box-shadow:0 0 8px rgba(186,246,0,0.1)}
+.task-item.done{opacity:0.5}
+.task-body{flex:1;min-width:0}
+.task-name{font-size:13px;font-weight:600;color:#fff}
+.task-name.struck{text-decoration:line-through;color:#c3caac}
+.task-meta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.task-ts{font-size:10px;color:rgba(195,202,172,0.6);font-variant-numeric:tabular-nums}
+.task-dur{font-size:10px;font-weight:700;color:#baf600}
+.task-live{font-size:10px;font-weight:700;color:#7df4ff;font-variant-numeric:tabular-nums}
+.badge{font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em}
+.badge-high{background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.2)}
+.badge-med{background:rgba(186,246,0,0.1);color:#baf600;border:1px solid rgba(186,246,0,0.2)}
+.badge-low{background:rgba(53,52,54,0.8);color:#c3caac}
+.cat-badge{font-size:9px;color:rgba(195,202,172,0.6);background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px}
+.task-actions{display:flex;gap:4px;align-items:center;flex-shrink:0}
+.btn-start{background:#baf600;color:#263500;font-size:10px;font-weight:900;border:none;border-radius:5px;padding:4px 8px;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-start:hover{background:#a3d800}
+.btn-stop{background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.2);font-size:10px;font-weight:900;border-radius:5px;padding:4px 8px;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-stop:hover{background:rgba(248,113,113,0.25)}
+.btn-del{background:none;border:none;cursor:pointer;color:rgba(195,202,172,0.3);padding:2px;transition:color .15s;font-size:14px;line-height:1}
+.btn-del:hover{color:#f87171}
+.empty{text-align:center;padding:32px 16px;color:rgba(195,202,172,0.3);font-size:12px}
+.radial-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.radial-el{border-radius:50%;position:relative}
+.radial-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:28px;font-weight:900;color:#fff}
+.score-sub{font-size:10px;color:#c3caac;text-transform:uppercase;font-weight:700;letter-spacing:.05em}
+.score-rows{width:100%;display:flex;flex-direction:column;gap:6px}
+.score-row{display:flex;align-items:center;gap:6px}
+.score-row-label{font-size:10px;color:#c3caac;flex:1}
+.score-track{flex:1;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;border-radius:2px;transition:width .6s}
+.score-pts{font-size:10px;font-weight:700;color:#fff;min-width:28px;text-align:right}
+.stars-row{display:flex;gap:4px;justify-content:center}
+.star{background:none;border:none;cursor:pointer;font-size:20px;color:rgba(255,255,255,0.15);transition:all .15s}
+.star:hover,.star.on{color:#fbbf24}
+.grade{font-size:11px;font-weight:900;padding:4px 12px;border-radius:20px;text-align:center;letter-spacing:.05em;display:none}
+.timeline{display:flex;flex-direction:column;gap:0;max-height:180px;overflow-y:auto}
+.timeline::-webkit-scrollbar{width:3px}.timeline::-webkit-scrollbar-thumb{background:#7701d0;border-radius:3px}.timeline::-webkit-scrollbar-track{background:rgba(255,255,255,0.03)}
+.tl-item{display:flex;gap:8px;position:relative;padding-bottom:10px}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:6px;top:14px;bottom:0;width:1px;background:rgba(255,255,255,0.06)}
+.tl-dot{width:14px;height:14px;border-radius:50%;border:2px solid;flex-shrink:0;margin-top:1px}
+.tl-dot.done{background:#baf600;border-color:#baf600}
+.tl-dot.running{background:transparent;border-color:#7df4ff;box-shadow:0 0 6px rgba(125,244,255,0.5)}
+.tl-dot.todo{background:transparent;border-color:rgba(255,255,255,0.15)}
+.tl-body{flex:1;min-width:0}
+.tl-name{font-size:11px;font-weight:600;color:#e5e2e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-time{font-size:9px;color:rgba(195,202,172,0.5);margin-top:1px;font-variant-numeric:tabular-nums}
+.plan-list{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.plan-item{display:flex;align-items:center;gap:6px;background:rgba(30,35,52,0.5);border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:6px 8px}
+.plan-dot{width:5px;height:5px;border-radius:50%;background:#7701d0;flex-shrink:0}
+.plan-text{flex:1;font-size:11px;color:#c3caac}
+.plan-to-today{background:rgba(186,246,0,0.1);color:#baf600;border:none;font-size:9px;font-weight:900;border-radius:4px;padding:2px 6px;cursor:pointer;font-family:inherit;white-space:nowrap;letter-spacing:.04em}
+.plan-del{background:none;border:none;cursor:pointer;color:rgba(195,202,172,0.25);font-size:12px;transition:color .15s;line-height:1}
+.plan-del:hover{color:#f87171}
+.plan-add{display:flex;gap:6px}
+.toast{position:fixed;bottom:16px;right:16px;background:rgba(26,26,46,0.95);border:1px solid rgba(186,246,0,0.3);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;color:#fff;display:flex;align-items:center;gap:6px;z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-dot{width:6px;height:6px;border-radius:50%;background:#baf600}
+.user-tag{font-size:10px;color:rgba(195,202,172,0.5);font-weight:600}
+.shared-notice{background:rgba(119,1,208,0.1);border:1px solid rgba(119,1,208,0.3);border-radius:7px;padding:7px 12px;font-size:11px;color:#dcb8ff;display:flex;align-items:center;gap:6px}
+.divider{border:none;border-top:1px solid rgba(255,255,255,0.06);margin:4px 0}
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">NEXORA_OS</div>
+    <div class="online-badge"><div class="online-dot"></div><span id="online-count">1 user online</span></div>
+    <div class="clock-el" id="clock">00:00:00</div>
+  </div>
+  <div class="content">
+
+    <div class="shared-notice">
+      <span>🌐</span>
+      <span>Shared dashboard — semua data terlihat dan dapat diubah oleh semua pengguna secara real-time</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box lime"><div class="stat-label">Total Tugas</div><div class="stat-val" id="s-total">0</div><div class="stat-sub">hari ini</div></div>
+      <div class="stat-box white"><div class="stat-label">Active</div><div class="stat-val" id="s-run" style="color:#baf600">0</div><div class="stat-sub">berjalan</div></div>
+      <div class="stat-box violet"><div class="stat-label">Selesai</div><div class="stat-val" id="s-done">0</div><div class="stat-sub" id="s-pct">0% efisiensi</div></div>
+      <div class="stat-box cyan"><div class="stat-label">Total Waktu</div><div class="stat-val" id="s-time" style="font-size:16px;padding-top:3px">0j 0m</div><div class="stat-sub">digunakan</div></div>
+    </div>
+
+    <div class="two-col">
+      <div style="display:flex;flex-direction:column;gap:10px">
+
+        <div class="glass">
+          <div class="sec-title"><div class="sec-title-dot" style="background:#baf600"></div>Tambah Tugas Bersama</div>
+          <div class="add-form">
+            <input class="inp inp-main" id="t-name" placeholder="Nama tugas..." />
+            <div class="form-row">
+              <select class="sel" id="t-cat">
+                <option value="kerja">Kerja</option><option value="belajar">Belajar</option>
+                <option value="pribadi">Pribadi</option><option value="kesehatan">Kesehatan</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+              <select class="sel" id="t-pri">
+                <option value="tinggi">High Priority</option>
+                <option value="sedang">Medium Priority</option>
+                <option value="rendah">Low Priority</option>
+              </select>
+              <button class="btn-add" onclick="addTask()">+ ADD</button>
+            </div>
+          </div>
+          <div id="task-list" class="task-list">
+            <div class="empty" id="empty-el">Belum ada tugas. Tambahkan tugas pertama!</div>
+          </div>
+        </div>
+
+        <div class="glass">
+          <div class="sec-title"><div class="sec-title-dot" style="background:#dcb8ff"></div>Rencana Hari Berikutnya</div>
+          <div class="plan-list" id="plan-list"><div style="font-size:11px;color:rgba(195,202,172,0.3);padding:4px 0">Belum ada rencana.</div></div>
+          <div class="plan-add">
+            <input class="inp" id="plan-inp" placeholder="Tambah rencana besok..." style="flex:1" onkeydown="if(event.key==='Enter')addPlan()"/>
+            <button class="btn-add" onclick="addPlan()" style="background:#7701d0;color:#dcb8ff">+ ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="glass">
+          <div class="sec-title"><div class="sec-title-dot" style="background:#dcb8ff"></div>Penilaian Bersama</div>
+          <div class="radial-wrap">
+            <div class="radial-el" style="width:110px;height:110px;background:conic-gradient(#baf600 0deg, #7701d0 0deg);border-radius:50%" id="radial-bg">
+              <div style="position:absolute;inset:14px;background:#131314;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <div class="score-num" id="sc-total">0</div>
+                <div class="score-sub">/ 100</div>
+              </div>
+            </div>
+            <div class="score-rows">
+              <div class="score-row"><span class="score-row-label">Selesai</span><div class="score-track"><div class="score-fill" id="sf-c" style="width:0%;background:#baf600"></div></div><span class="score-pts" id="sp-c">0/40</span></div>
+              <div class="score-row"><span class="score-row-label">Prioritas</span><div class="score-track"><div class="score-fill" id="sf-p" style="width:0%;background:#7701d0"></div></div><span class="score-pts" id="sp-p">0/30</span></div>
+              <div class="score-row"><span class="score-row-label">Kecepatan</span><div class="score-track"><div class="score-fill" id="sf-s" style="width:0%;background:#7df4ff"></div></div><span class="score-pts" id="sp-s">0/10</span></div>
+              <div class="score-row"><span class="score-row-label">Rating</span><div class="score-track"><div class="score-fill" id="sf-r" style="width:0%;background:#dcb8ff"></div></div><span class="score-pts" id="sp-r">0/20</span></div>
+            </div>
+            <div class="stars-row" id="stars"></div>
+            <div class="grade" id="grade-el"></div>
+          </div>
+        </div>
+
+        <div class="glass">
+          <div class="sec-title"><div class="sec-title-dot" style="background:#fbbf24"></div>Activity Log</div>
+          <div class="timeline" id="timeline"><div style="font-size:11px;color:rgba(195,202,172,0.3);text-align:center;padding:12px">Belum ada aktivitas</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toast-msg"></span></div>
+
+<script>
+const TASKS_KEY = 'shared-tasks';
+const PLANS_KEY = 'shared-plans';
+const RATING_KEY = 'shared-rating';
+const ONLINE_KEY = 'shared-online';
+let tasks = [], plans = [], selfRating = 0, liveTimers = {};
+const SESSION_ID = Math.random().toString(36).slice(2, 8);
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function fmtTime(ts){ return ts ? new Date(ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}) : '–'; }
+function fmtDur(ms){
+  if(!ms||ms<0)return'0d';
+  const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;
+  return h>0?h+'j '+m+'m':m>0?m+'m '+sc+'d':sc+'d';
+}
+function fmtDurLive(ms){
+  if(!ms||ms<0)return'00:00:00';
+  const s=Math.floor(ms/1000);
+  return[Math.floor(s/3600),Math.floor((s%3600)/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+async function loadData(){
+  try{
+    const tr=await window.storage.get(TASKS_KEY,true); tasks=tr?JSON.parse(tr.value):[];
+    const pr=await window.storage.get(PLANS_KEY,true); plans=pr?JSON.parse(pr.value):[];
+    const rr=await window.storage.get(RATING_KEY,true); selfRating=rr?parseInt(rr.value):0;
+  }catch(e){ tasks=[]; plans=[]; selfRating=0; }
+}
+
+async function saveTasks(){ try{ await window.storage.set(TASKS_KEY,JSON.stringify(tasks),true); }catch(e){} }
+async function savePlans(){ try{ await window.storage.set(PLANS_KEY,JSON.stringify(plans),true); }catch(e){} }
+async function saveRating(){ try{ await window.storage.set(RATING_KEY,String(selfRating),true); }catch(e){} }
+
+async function addTask(){
+  const name=document.getElementById('t-name').value.trim();
+  if(!name){showToast('Nama tugas tidak boleh kosong');return;}
+  await loadData();
+  tasks.unshift({id:uid(),name,cat:document.getElementById('t-cat').value,priority:document.getElementById('t-pri').value,status:'todo',startTs:null,endTs:null,totalMs:0,createdAt:Date.now(),by:SESSION_ID});
+  await saveTasks();
+  document.getElementById('t-name').value='';
+  renderAll(); showToast('Tugas ditambahkan!');
+}
+
+async function startTask(id){
+  await loadData();
+  tasks.forEach(t=>{ if(t.status==='running'){t.endTs=Date.now();t.totalMs+=(t.endTs-t.startTs);t.status='done';} });
+  const t=tasks.find(t=>t.id===id); if(!t)return;
+  t.status='running'; t.startTs=Date.now(); t.endTs=null;
+  await saveTasks(); renderAll(); showToast('Dimulai: '+t.name);
+}
+
+async function stopTask(id){
+  await loadData();
+  const t=tasks.find(t=>t.id===id); if(!t||t.status!=='running')return;
+  t.endTs=Date.now(); t.totalMs+=(t.endTs-t.startTs); t.status='done';
+  await saveTasks(); renderAll(); showToast('Selesai! '+fmtDur(t.totalMs));
+}
+
+async function deleteTask(id){
+  await loadData();
+  tasks=tasks.filter(t=>t.id!==id);
+  await saveTasks(); renderAll();
+}
+
+async function addPlan(){
+  const val=document.getElementById('plan-inp').value.trim(); if(!val)return;
+  await loadData();
+  plans.push({id:uid(),text:val,by:SESSION_ID});
+  await savePlans();
+  document.getElementById('plan-inp').value='';
+  renderPlans(); showToast('Rencana ditambahkan!');
+}
+
+async function deletePlan(id){
+  await loadData();
+  plans=plans.filter(p=>p.id!==id);
+  await savePlans(); renderPlans();
+}
+
+async function movePlanToToday(id){
+  await loadData();
+  const p=plans.find(p=>p.id===id); if(!p)return;
+  tasks.unshift({id:uid(),name:p.text,cat:'lainnya',priority:'sedang',status:'todo',startTs:null,endTs:null,totalMs:0,createdAt:Date.now(),by:SESSION_ID});
+  plans=plans.filter(p=>p.id!==id);
+  await saveTasks(); await savePlans();
+  renderAll(); renderPlans(); showToast('Dipindahkan ke tugas hari ini!');
+}
+
+async function setSelfRating(v){
+  selfRating=v;
+  await saveRating();
+  renderStars(); renderScore(); showToast('Rating: '+v+'/5 bintang');
+}
+
+function renderStars(){
+  const el=document.getElementById('stars'); el.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const b=document.createElement('button');
+    b.className='star'+(i<=selfRating?' on':'');
+    b.textContent=i<=selfRating?'★':'☆';
+    b.style.color=i<=selfRating?'#fbbf24':'rgba(255,255,255,0.15)';
+    b.onclick=()=>setSelfRating(i);
+    el.appendChild(b);
+  }
+}
+
+function renderAll(){ renderTaskList(); renderTimeline(); renderStats(); renderScore(); renderPlans(); }
+
+const priMap={tinggi:{lbl:'High',cls:'badge-high'},sedang:{lbl:'Med',cls:'badge-med'},rendah:{lbl:'Low',cls:'badge-low'}};
+const catLbl={kerja:'Kerja',belajar:'Belajar',pribadi:'Pribadi',kesehatan:'Kesehatan',lainnya:'Lainnya'};
+
+function renderTaskList(){
+  Object.values(liveTimers).forEach(clearInterval); liveTimers={};
+  const el=document.getElementById('task-list');
+  document.getElementById('empty-el').style.display=tasks.length?'none':'block';
+  const existing=el.querySelectorAll('.task-item');
+  existing.forEach(e=>e.remove());
+
+  tasks.forEach(t=>{
+    const pri=priMap[t.priority]||priMap.sedang;
+    const tsHtml=t.startTs?`<span class="task-ts">▶ ${fmtTime(t.startTs)}${t.endTs?' ■ '+fmtTime(t.endTs):''}</span>`:'';
+    const durHtml=t.status==='done'?`<span class="task-dur">${fmtDur(t.totalMs)}</span>`:t.status==='running'?`<span class="task-live" id="live-${t.id}">00:00:00</span>`:'';
+    let actions='';
+    if(t.status==='todo') actions=`<button class="btn-start" onclick="startTask('${t.id}')">START</button><button class="btn-del" onclick="deleteTask('${t.id}')">✕</button>`;
+    if(t.status==='running') actions=`<button class="btn-stop" onclick="stopTask('${t.id}')">STOP</button>`;
+    if(t.status==='done') actions=`<button class="btn-del" onclick="deleteTask('${t.id}')">✕</button>`;
+
+    const div=document.createElement('div');
+    div.className='task-item '+(t.status==='running'?'running':t.status==='done'?'done':'');
+    div.innerHTML=`<div class="task-body"><div class="task-name${t.status==='done'?' struck':''}">${t.name}</div><div class="task-meta"><span class="badge ${pri.cls}">${pri.lbl}</span><span class="cat-badge">${catLbl[t.cat]||t.cat}</span>${tsHtml}${durHtml}</div></div><div class="task-actions">${actions}</div>`;
+    el.appendChild(div);
+  });
+
+  tasks.filter(t=>t.status==='running').forEach(t=>{
+    liveTimers[t.id]=setInterval(()=>{
+      const le=document.getElementById('live-'+t.id);
+      if(le)le.textContent=fmtDurLive(Date.now()-t.startTs+(t.totalMs||0));
+    },1000);
+  });
+}
+
+function renderTimeline(){
+  const el=document.getElementById('timeline');
+  const sorted=[...tasks].filter(t=>t.startTs).sort((a,b)=>a.startTs-b.startTs);
+  if(!sorted.length){el.innerHTML='<div style="font-size:11px;color:rgba(195,202,172,0.3);text-align:center;padding:12px">Belum ada aktivitas</div>';return;}
+  el.innerHTML=sorted.map((t,i)=>`<div class="tl-item"><div class="tl-dot ${t.status}"></div><div class="tl-body"><div class="tl-name">${t.name}</div><div class="tl-time">▶ ${fmtTime(t.startTs)}${t.endTs?' ■ '+fmtTime(t.endTs):t.status==='running'?' · running…':''} ${t.status==='done'?'· '+fmtDur(t.totalMs):''}</div></div></div>`).join('');
+}
+
+function renderStats(){
+  const total=tasks.length,done=tasks.filter(t=>t.status==='done').length,run=tasks.filter(t=>t.status==='running').length;
+  const totalMs=tasks.reduce((s,t)=>s+t.totalMs,0);
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-run').textContent=run;
+  document.getElementById('s-time').textContent=Math.floor(totalMs/3600000)+'j '+Math.floor((totalMs%3600000)/60000)+'m';
+  document.getElementById('s-pct').textContent=(total>0?Math.round(done/total*100):0)+'% efisiensi';
+}
+
+function renderScore(){
+  const total=tasks.length,done=tasks.filter(t=>t.status==='done').length;
+  const hd=tasks.filter(t=>t.status==='done'&&t.priority==='tinggi').length;
+  const ht=tasks.filter(t=>t.priority==='tinggi').length;
+  const cS=Math.round((total>0?done/total:0)*40);
+  const pS=Math.round((ht>0?hd/ht:(total>0?done/total:0))*30);
+  const fin=tasks.filter(t=>t.status==='done'&&t.totalMs>0);
+  let sS=0;if(fin.length){const avg=fin.reduce((s,t)=>s+t.totalMs,0)/fin.length/60000;sS=avg<=30?10:avg<=60?7:avg<=120?4:2;}
+  const rS=Math.round(selfRating/5*20);
+  const tot=cS+pS+sS+rS;
+  document.getElementById('sc-total').textContent=tot;
+  document.getElementById('sp-c').textContent=cS+'/40'; document.getElementById('sf-c').style.width=(cS/40*100)+'%';
+  document.getElementById('sp-p').textContent=pS+'/30'; document.getElementById('sf-p').style.width=(pS/30*100)+'%';
+  document.getElementById('sp-s').textContent=sS+'/10'; document.getElementById('sf-s').style.width=(sS/10*100)+'%';
+  document.getElementById('sp-r').textContent=rS+'/20'; document.getElementById('sf-r').style.width=(rS/20*100)+'%';
+  const deg=Math.round(tot/100*360);
+  document.getElementById('radial-bg').style.background=`conic-gradient(#baf600 ${deg}deg, #1a1a2e ${deg}deg)`;
+  const gb=document.getElementById('grade-el');
+  let grade,bg,color;
+  if(tot>=90){grade='LUAR BIASA';bg='rgba(186,246,0,0.15)';color='#baf600';}
+  else if(tot>=75){grade='SANGAT BAIK';bg='rgba(125,244,255,0.12)';color='#7df4ff';}
+  else if(tot>=55){grade='CUKUP BAIK';bg='rgba(220,184,255,0.12)';color='#dcb8ff';}
+  else if(tot>=30){grade='PERLU DITINGKATKAN';bg='rgba(248,113,113,0.12)';color='#f87171';}
+  else{grade='AYO SEMANGAT';bg='rgba(255,255,255,0.05)';color='#c3caac';}
+  gb.style.cssText=`display:block;background:${bg};color:${color};font-size:11px;font-weight:900;padding:4px 12px;border-radius:20px;letter-spacing:.05em`;
+  gb.textContent=grade+' — '+tot+'/100';
+}
+
+function renderPlans(){
+  const el=document.getElementById('plan-list');
+  if(!plans.length){el.innerHTML='<div style="font-size:11px;color:rgba(195,202,172,0.3);padding:4px 0">Belum ada rencana untuk besok.</div>';return;}
+  el.innerHTML=plans.map(p=>`<div class="plan-item"><div class="plan-dot"></div><span class="plan-text">${p.text}</span><button class="plan-to-today" onclick="movePlanToToday('${p.id}')">→ HARI INI</button><button class="plan-del" onclick="deletePlan('${p.id}')">✕</button></div>`).join('');
+}
+
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=n.toLocaleTimeString('id-ID',{hour12:false});
+}
+
+async function syncFromStorage(){
+  await loadData();
+  renderAll();
+  renderStars();
+}
+
+document.getElementById('t-name').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+updateClock(); setInterval(updateClock,1000);
+
+(async()=>{
+  await loadData();
+  renderAll(); renderStars();
+  setInterval(syncFromStorage, 5000);
+})();
+</script>
